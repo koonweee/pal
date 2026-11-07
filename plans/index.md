@@ -15,6 +15,7 @@ Implementation plans for Pal. Start new plans from [the template](template.md).
 
 | Plan                                                                                      | Status      | Scope                                                                                                                                                                                     |
 | ----------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Agent run limits](agent-run-limits.md) | Done | Bound Main, Task, and interaction-worker executions at 10, 60, and 250 model steps. |
 | [Production Android USB hotplug](android-usb-hotplug.md) | In Progress | Stage only the inventory-owned phone in a filtered host usbfs view so production reconnects across device-path changes without exposing the Zigbee adapter. |
 | [Production worker memory cleanup](production-worker-memory-cleanup.md)                   | Done        | Deploy the worker-result projection boundary and compact only historical parent-message copies of nested worker evidence.                                                                  |
 | [Unlimited interaction context eviction](unlimited-interaction-context.md) | Done | Preserve unlimited worker turns while native observation evicts old active history and prompt-only filtering removes stale visual payloads. |

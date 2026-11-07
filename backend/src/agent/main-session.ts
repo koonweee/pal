@@ -1,5 +1,10 @@
 import { projectWorkerResults } from './worker-result-projection.js';
 import {
+  MAIN_MAX_STEPS,
+  TASK_MAX_STEPS,
+  WORKER_MAX_STEPS,
+} from './agent-run-limits.js';
+import {
   createMemoryOptions,
   createWorkerMemoryOptions,
 } from './memory-options.js';
@@ -148,13 +153,8 @@ export async function createMainSession(options: {
       options:
         options.memoryOptions ?? (await createMemoryOptions(options.model)),
     });
-    // Zero removes the runtime ceiling; stopWhen disables the default five-step stop.
-    const unlimitedSteps = {
-      maxSteps: 0,
-      stopWhen: () => false,
-    };
     const mainSteps = {
-      ...unlimitedSteps,
+      maxSteps: MAIN_MAX_STEPS,
       modelSettings: { headers: { 'session-id': MAIN_THREAD_ID } },
     };
     const withMainSessionHeader = <T extends object>(options: T) => {
@@ -288,8 +288,7 @@ export async function createMainSession(options: {
                 options.task?.worker?.coordinator.finish(executionId);
             };
             return {
-              maxSteps: 0,
-              stopWhen: () => false,
+              maxSteps: WORKER_MAX_STEPS,
               modelSettings: {
                 timeout: { firstChunkMs: 120_000, stepMs: 300_000 },
                 maxRetries: 1,
@@ -352,7 +351,7 @@ export async function createMainSession(options: {
                 );
             };
             return {
-              ...unlimitedSteps,
+              maxSteps: TASK_MAX_STEPS,
               structuredOutput: publicOutputOptions,
               ...(delegation ? { delegation } : {}),
               modelSettings: {
@@ -423,7 +422,7 @@ export async function createMainSession(options: {
       threadId: MAIN_THREAD_ID,
     });
     // Controller hard-codes 1,000 steps without a configuration option. Its public
-    // Session machinery boundary lets us remove that cap for initial runs and resumes.
+    // Session machinery boundary applies Main's smaller cap to initial runs and resumes.
     const machinery = session.machinery;
     session.setMachinery({
       ...machinery,

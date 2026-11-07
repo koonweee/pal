@@ -386,19 +386,17 @@ it('delegates, steers isolated tasks, reports local finals to Main, and recalls 
     };
     const mainOptions = vi.mocked(mainSession.agent).stream.mock.calls[0][1];
     const taskOptions = await mainSession.taskAgent!.getDefaultOptions();
-    for (const options of [
-      mainOptions,
-      mainSession.session.machinery.buildSharedRunOptions(),
-      taskOptions,
-    ]) {
-      expect(options?.maxSteps).toBe(0);
-      const stopWhen = options?.stopWhen;
-      expect(typeof stopWhen).toBe('function');
-      expect((stopWhen as () => boolean)()).toBe(false);
-      if (options === taskOptions)
-        expect(options?.structuredOutput?.schema).toBeDefined();
-      else expect(options?.structuredOutput).toBeUndefined();
-    }
+    expect(mainOptions?.maxSteps).toBe(10);
+    expect(mainOptions?.stopWhen).toBeUndefined();
+    const sharedMainOptions =
+      mainSession.session.machinery.buildSharedRunOptions();
+    expect(sharedMainOptions.maxSteps).toBe(10);
+    expect(sharedMainOptions.stopWhen).toBeUndefined();
+    expect(taskOptions?.maxSteps).toBe(60);
+    expect(taskOptions?.stopWhen).toBeUndefined();
+    expect(taskOptions?.structuredOutput?.schema).toBeDefined();
+    expect(mainOptions?.structuredOutput).toBeUndefined();
+    expect(sharedMainOptions.structuredOutput).toBeUndefined();
     expect(taskOptions?.modelSettings?.timeout).toEqual({
       firstChunkMs: 120_000,
       stepMs: 300_000,

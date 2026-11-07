@@ -12,6 +12,7 @@ import {
   MAIN_RESOURCE_ID,
 } from '../dist/agent/main-session.js';
 import {
+  taskWorkerDelegation,
   PARENT_TASK_ID,
   WORKER_ID,
   INTERACTION_EXECUTION_ID,
@@ -42,6 +43,44 @@ const text = (value: string) => [
   { type: 'text-delta' as const, id: 'text', delta: value },
   { type: 'text-end' as const, id: 'text' },
 ];
+
+it('caps each worker delegation at 250 model steps', async () => {
+  const coordinator = new InteractionCoordinator();
+  const delegation = taskWorkerDelegation(async () => {}, coordinator);
+  const runId = randomUUID();
+  const toolCallId = randomUUID();
+  const result = await delegation.onDelegationStart!({
+    primitiveId: 'pal-task-worker',
+    primitiveType: 'agent',
+    prompt: 'Inspect the current page',
+    params: { maxSteps: 1_000 },
+    iteration: 1,
+    runId,
+    threadId: 'pal-task:' + randomUUID(),
+    resourceId: MAIN_RESOURCE_ID,
+    parentAgentId: 'pal-task-agent',
+    parentAgentName: 'Task',
+    toolCallId,
+    messages: [],
+    requestContext: new RequestContext(),
+  });
+  expect(result).toMatchObject({ modifiedMaxSteps: 250 });
+  await delegation.onDelegationComplete!({
+    primitiveId: 'pal-task-worker',
+    primitiveType: 'agent',
+    prompt: 'Inspect the current page',
+    result: { text: 'Done' },
+    duration: 1,
+    success: true,
+    iteration: 1,
+    runId,
+    toolCallId,
+    parentAgentId: 'pal-task-agent',
+    parentAgentName: 'Task',
+    messages: [],
+    bail: () => {},
+  });
+});
 
 it('runs native workers concurrently with per-task limits, private output, and failure/abort cleanup', async () => {
   const schema = 'pal_workers_' + randomUUID().replaceAll('-', '');
@@ -230,6 +269,9 @@ it('runs native workers concurrently with per-task limits, private output, and f
         },
       },
     });
+    const workerOptions = await main.worker!.getDefaultOptions();
+    expect(workerOptions?.maxSteps).toBe(250);
+    expect(workerOptions?.stopWhen).toBeUndefined();
     const run = async (taskId: string) => {
       const threadId = 'pal-task:' + taskId;
       const requestContext = new RequestContext([

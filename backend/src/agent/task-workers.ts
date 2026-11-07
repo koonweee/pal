@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { DelegationConfig } from '@mastra/core/agent';
 import { taskIdFromThread } from './task-tools.js';
 import type { InteractionCoordinator } from '../interaction/interaction-coordinator.js';
+import { WORKER_MAX_STEPS } from './agent-run-limits.js';
 
 export const PARENT_TASK_ID = 'palParentTaskId';
 export const WORKER_ID = 'palWorkerId';
@@ -98,7 +99,7 @@ export function taskWorkerDelegation(
           toolCallId: context.toolCallId,
           executionId: run.executionId,
         });
-        return { modifiedMaxSteps: 0 };
+        return { modifiedMaxSteps: WORKER_MAX_STEPS };
       } catch (error) {
         active.delete(id);
         throw error;
