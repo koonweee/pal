@@ -1,6 +1,6 @@
 # Pal
 
-Personal assistant backend with NestJS, PostgreSQL, local file storage, and live chat updates.
+Pal is a self-hosted personal AI assistant that remembers details across conversations. Chat with Pal in the web app while background agents use its virtual desktop to browse the web and work with files.
 
 > [!WARNING]
 > Pal is Tailscale-only. Do not expose it to the public internet.
